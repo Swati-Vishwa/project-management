@@ -1,0 +1,24 @@
+class APIerrors extends Error {
+  constructor(
+    statusCode,
+    message = 'Something went wrong',
+    errors = [],
+    stack = '',
+  ) {
+    super(message)
+    this.statusCode = statusCode
+    this.data = null,
+      this.errors = errors,
+      this.success = false,
+      this.message = message
+
+    if (stack) {
+      this.stack = stack
+    } else {
+      //genereating error stack and assigning it to the constructor
+      Error.captureStackTrace(this, this.constructor)
+    }
+  }
+}
+
+export { APIerrors }
