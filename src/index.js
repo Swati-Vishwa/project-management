@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import app from "./app.js";
-import connectDB from "./db/dbConnect.js"
+import connectDB from "./db/dbConnect.js";
 
 dotenv.config({
   path: "./.env",
@@ -14,7 +14,7 @@ connectDB()
       console.log(`http://localhost:${port}`);
     });
   })
-  .catch(err => {
-    console.log("Connection to mongoDB failed", err)
-    process.exit(1)
-  })
+  .catch((err) => {
+    console.log("Connection to mongoDB failed", err);
+    process.exit(1);
+  });

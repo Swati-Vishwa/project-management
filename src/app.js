@@ -15,6 +15,11 @@ app.use(
   })
 );
 
+//importing router
+import healthCheckerRoute from "./routes/healthCheck.routes.js";
+
+app.use("/api/v1/healthcheck", healthCheckerRoute);
+
 app.get("/", (req, res) => {
   res.send(`Hello Karma`);
 });
