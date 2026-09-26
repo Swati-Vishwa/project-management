@@ -2,6 +2,7 @@ import Mailgen from "mailgen";
 import nodemailer from "nodemailer";
 
 const sendEmail = async (options) => {
+  //1. Create a Mailgen instance to generate professional email templates
   const mailGenerator = new Mailgen({
     theme: 'salted',
     product: {
@@ -9,11 +10,12 @@ const sendEmail = async (options) => {
       link: 'https://projectmanagerrrrr.com'
     }
   })
-
+  // 2. Convert the provided Mailgen content into an HTML email and plain-text for clients that don't support HTML
   const emailHTML = mailGenerator.generate(options.mailGencontent)
-  const mailTextual =  mailGenerator.generatePlaintext(options.mailGencontent)
+  const emailTextual =  mailGenerator.generatePlaintext(options.mailGencontent)
 
-  nodemailer.createTransport({
+  // 4. Configure Nodemailer to use Mailtrap's SMTP server for sending emails
+  const transporter = nodemailer.createTransport({
     host: process.env.MAILTRAP_SMTP_HOST,
     port: process.env.MAILTRAP_SMTP_PORT,
     auth: {
@@ -21,6 +23,20 @@ const sendEmail = async (options) => {
       pass: process.env.MAILTRAP_SMTP_PASS
     }
   })
+  // 5. Prepare the email details using the data passed to this function
+  const email = {
+    from: 'task.manager@example.com',
+    to: options.email,
+    subject: options.subject,
+    text: emailTextual,
+    html: emailHTML
+  }
+
+  try {
+    await transporter.sendMail(email)
+  } catch (error) {
+    console.error("couldn't send mail")
+  }
 }
 
 
@@ -64,5 +80,6 @@ const forgotPasswordMailContent = (username, passwordResetURL) => {
 
 export {
   emailVarificationMailContent,
-  forgotPasswordMailContent
+  forgotPasswordMailContent,
+  sendEmail
 }
