@@ -17,8 +17,11 @@ app.use(
 
 //importing router
 import healthCheckerRoute from "./routes/healthCheck.routes.js";
+import authRouter from './routes/auth.router.js'
+
 
 app.use("/api/v1/healthcheck", healthCheckerRoute);
+app.use('/api/v1/auth', authRouter)
 
 app.get("/", (req, res) => {
   res.send(`Hello Karma`);
