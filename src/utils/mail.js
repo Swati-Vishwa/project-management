@@ -4,15 +4,15 @@ import nodemailer from "nodemailer";
 const sendEmail = async (options) => {
   //1. Create a Mailgen instance to generate professional email templates
   const mailGenerator = new Mailgen({
-    theme: 'salted',
+    theme: "salted",
     product: {
-      name: 'Project Manager',
-      link: 'https://projectmanagerrrrr.com'
-    }
-  })
+      name: "Project Manager",
+      link: "https://projectmanagerrrrr.com",
+    },
+  });
   // 2. Convert the provided Mailgen content into an HTML email and plain-text for clients that don't support HTML
-  const emailHTML = mailGenerator.generate(options.mailGencontent)
-  const emailTextual =  mailGenerator.generatePlaintext(options.mailGencontent)
+  const emailHTML = mailGenerator.generate(options.mailGencontent);
+  const emailTextual = mailGenerator.generatePlaintext(options.mailGencontent);
 
   // 4. Configure Nodemailer to use Mailtrap's SMTP server for sending emails
   const transporter = nodemailer.createTransport({
@@ -20,66 +20,61 @@ const sendEmail = async (options) => {
     port: process.env.MAILTRAP_SMTP_PORT,
     auth: {
       user: process.env.MAILTRAP_SMTP_USER,
-      pass: process.env.MAILTRAP_SMTP_PASS
-    }
-  })
+      pass: process.env.MAILTRAP_SMTP_PASS,
+    },
+  });
   // 5. Prepare the email details using the data passed to this function
   const email = {
-    from: 'task.manager@example.com',
+    from: "task.manager@example.com",
     to: options.email,
     subject: options.subject,
     text: emailTextual,
-    html: emailHTML
-  }
+    html: emailHTML,
+  };
 
   try {
-    await transporter.sendMail(email)
+    await transporter.sendMail(email);
   } catch (error) {
-    console.error("couldn't send mail")
+    console.error("couldn't send mail");
   }
-}
-
-
+};
 
 const emailVarificationMailContent = (username, varificationURL) => {
   return {
     body: {
       name: username,
-      intro: 'We are pleased to welcome you!',
+      intro: "We are pleased to welcome you!",
       action: {
-        instruction: 'Click the button below to varify your email.',
+        instruction: "Click the button below to varify your email.",
         button: {
-          color: '#76afed',
-          text: 'Varify Email',
-          link: varificationURL
+          color: "#76afed",
+          text: "Varify Email",
+          link: varificationURL,
         },
       },
-      outro: 'If you have any questions or need help just reply to this email.'
+      outro: "If you have any questions or need help just reply to this email.",
     },
-  }
-}
-
+  };
+};
 
 const forgotPasswordMailContent = (username, passwordResetURL) => {
   return {
     body: {
       name: username,
-      intro: 'Reset your Password',
+      intro: "Reset your Password",
       action: {
-        instruction: 'We received a request to reset your password for your [Brand Name] account. No worries—it happens to the best of us! Click the button below to choose a new password and get back in.',
+        instruction:
+          "We received a request to reset your password for your [Brand Name] account. No worries—it happens to the best of us! Click the button below to choose a new password and get back in.",
         button: {
-          color: '#595857',
-          text: 'Reset',
-          link: passwordResetURL
+          color: "#595857",
+          text: "Reset",
+          link: passwordResetURL,
         },
       },
-      outro: '(If you didn’t make this request, you can safely ignore this email—your account is secure.)'
+      outro:
+        "(If you didn’t make this request, you can safely ignore this email—your account is secure.)",
     },
-  }
-}
+  };
+};
 
-export {
-  emailVarificationMailContent,
-  forgotPasswordMailContent,
-  sendEmail
-}
+export { emailVarificationMailContent, forgotPasswordMailContent, sendEmail };
