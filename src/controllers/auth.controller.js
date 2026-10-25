@@ -1,8 +1,8 @@
 import APIResponse from "../utils/API-Response.js";
-import APIError from "../utils/API-Errors.js";
+import APIErrors from "../utils/API-Errors.js";
 import asyncHandler from "../utils/async-handler.js";
 import { User } from "../models/user.model.js";
-import { sendEmail } from "../utils/mail.js";
+import { sendEmail, emailVarificationMailContent } from "../utils/mail.js";
 
 const genereateAccessAndRefreshToken = async (userId) => {
   try {
@@ -14,35 +14,30 @@ const genereateAccessAndRefreshToken = async (userId) => {
     await user.save({ validateBeforeSave: false });
     return { accessToken, refreshToken };
   } catch (error) {
-    throw new APIError(500, "Oops! couldn't generate access or refresh token");
+    throw new APIErrors(500, "Oops! couldn't generate access or refresh token");
   }
 };
 
 const registerUser = asyncHandler(async (req, res) => {
-  const { email, username, password } = req.body;
+  const { email, username, password, role } = req.body;
   const existingUser = await User.findOne({
     $or: [{ email }, { username }],
   });
-  if (existingUser) {
-    throw new APIError(
+  if (existingUser) { 
+    throw new APIErrors(
       409,
       "User with this email or username already exists",
       []
     );
   }
 
-  const user = User.create({
-    email,
-    username,
-    password,
-    isEmailVarified: false,
-  });
+  const user = await User.create({email, username, password, isEmailVarified: false, });
 
-  const { unHashedToken, hashedToken, expiryDate } =
-    user.generateTemporaryToken();
+  const { unHashedToken, hashedToken, expiryDate } = user.generateTemporaryToken();
 
   user.emailVarificationToken = hashedToken;
   user.emailVarificationTokenExpire = expiryDate;
+
   await user.save({ validateBeforeSave: false });
 
   await sendEmail({
@@ -57,8 +52,9 @@ const registerUser = asyncHandler(async (req, res) => {
   const createdUser = await User.findById(user._id).select(
     "-password -refreshToken -emailVarificationToken -emailVarificationTokenExpire"
   );
+  console.log("user for console", createdUser )
 
-  if (!createdUser) throw new APIError(500, "Couldn't create user");
+  if (!createdUser) throw new APIErrors(500, "Couldn't create user");
 
   return res
     .status(200)

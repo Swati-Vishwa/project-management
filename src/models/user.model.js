@@ -11,61 +11,60 @@ const userSchema = new Schema(
         localPath: String,
       },
       default: {
-        url: "",
+        url: `https://placehold.co/200x200`,
         localPath: "",
       },
-      username: {
-        type: String,
-        required: [true, "Username is required"],
-        unique: true,
-        trim: true,
-        index: true,
-      },
-      email: {
-        type: String,
-        required: [true, "Email is required"],
-        unique: true,
-        lowercase: true,
-        trim: true,
-      },
-      password: {
-        type: String,
-        required: [true, "Password is required"],
-        unique: true,
-        trim: true,
-      },
-      fullname: {
-        type: String,
-        trim: true,
-      },
-      isEmailVarified: {
-        type: Boolean,
-        default: false,
-      },
-      refreshToken: {
-        type: String,
-      },
-      forgotPasswordToken: {
-        type: String,
-      },
-      forgotPasswordTokenExpire: {
-        type: Date,
-      },
-      emailVarificationToken: {
-        type: String,
-      },
-      emailVarificationTokenExpire: {
-        type: Date,
-      },
+    },
+    username: {
+      type: String,
+      required: [true, "Username is required"],
+      unique: true,
+      trim: true,
+      index: true,
+    },
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+      unique: true,
+      trim: true,
+    },
+    fullname: {
+      type: String,
+      trim: true,
+    },
+    isEmailVarified: {
+      type: Boolean,
+      default: false,
+    },
+    refreshToken: {
+      type: String,
+    },
+    forgotPasswordToken: {
+      type: String,
+    },
+    forgotPasswordTokenExpire: {
+      type: Date,
+    },
+    emailVarificationToken: {
+      type: String,
+    },
+    emailVarificationTokenExpire: {
+      type: Date,
     },
   },
   { timestamps: true }
 );
 
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 userSchema.methods.isPasswordCorrect = async function (password) {
@@ -105,7 +104,6 @@ userSchema.methods.generateTemporaryToken = function () {
     .update(unHashedToken)
     .digest("hex");
   const expiryDate = Date.now() + 20 * 60 * 1000;
-  console.log(unHashedToken, hashedToken, expiryDate);
   return { unHashedToken, hashedToken, expiryDate };
 };
 

@@ -45,7 +45,7 @@ const emailVarificationMailContent = (username, varificationURL) => {
       name: username,
       intro: "We are pleased to welcome you!",
       action: {
-        instruction: "Click the button below to varify your email.",
+        instructions: "Click the button below to varify your email.",
         button: {
           color: "#76afed",
           text: "Varify Email",
