@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 
-export const registerUserValidator = () => {
+const registerUserValidator = () => {
   return [
     body("email")
       .trim()
@@ -23,3 +23,18 @@ export const registerUserValidator = () => {
       .trim()
   ]
 }
+
+const loginUserValidator = () => {
+  return [
+    body("email")
+      .trim()
+      .isEmail()
+      .withMessage("Email is Invalid"),
+    body("password")
+      .trim()
+      .notEmpty()
+      .withMessage("Password is required")
+  ]
+}
+
+export {registerUserValidator, loginUserValidator}

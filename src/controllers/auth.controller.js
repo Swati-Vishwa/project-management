@@ -23,7 +23,7 @@ const registerUser = asyncHandler(async (req, res) => {
   const existingUser = await User.findOne({
     $or: [{ email }, { username }],
   });
-  if (existingUser) { 
+  if (existingUser) {
     throw new APIErrors(
       409,
       "User with this email or username already exists",
@@ -31,7 +31,7 @@ const registerUser = asyncHandler(async (req, res) => {
     );
   }
 
-  const user = await User.create({email, username, password, isEmailVarified: false, });
+  const user = await User.create({ email, username, password, isEmailVarified: false, });
 
   const { unHashedToken, hashedToken, expiryDate } = user.generateTemporaryToken();
 
@@ -52,7 +52,7 @@ const registerUser = asyncHandler(async (req, res) => {
   const createdUser = await User.findById(user._id).select(
     "-password -refreshToken -emailVarificationToken -emailVarificationTokenExpire"
   );
-  console.log("user for console", createdUser )
+  console.log("user for console", createdUser)
 
   if (!createdUser) throw new APIErrors(500, "Couldn't create user");
 
@@ -67,4 +67,42 @@ const registerUser = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerUser };
+const loginUser = asyncHandler(async (req, res) => {
+  const { email, username, password } = req.body;
+  console.log(email, username)
+  if (!email) {
+    throw new APIErrors(400, "Email is required")
+  }
+  const user = await User.findOne({ email })
+  if(!user){
+    throw new APIErrors(400, "User doesn't exist")
+  }
+
+  const isPasswordValid = await user.isPasswordCorrect(password);
+  if(!isPasswordValid){
+    throw new APIErrors(400, "Password is incorrect")
+  }
+
+  const {accessToken, refreshToken} = await genereateAccessAndRefreshToken(user._id)
+
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken -emailVarificationToken -emailVarificationTokenExpire"
+  )
+  if (!loggedInUser){
+    throw new APIErrors(500, "Something went wrong, couldn't get user")
+  }
+  const options = {
+    httpOnly: true,
+    secure: true
+  }
+
+  return res.status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(
+      new APIResponse(200, {user: loggedInUser, accessToken, refreshToken}, "User logged in successfully")
+    )
+
+})
+
+export { registerUser, loginUser };
