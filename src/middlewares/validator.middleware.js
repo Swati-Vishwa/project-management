@@ -8,5 +8,5 @@ export const validate = (req, res, next) => {
   }
   const extractedErrors = []
   errors.array().map((err) => extractedErrors.push({ [err.path]: err.msg }));
-  throw new APIErrors(422, "Invalid data please varify.", extractedErrors)
+  throw new APIErrors(422, "Invalid data please verify.", extractedErrors)
 }

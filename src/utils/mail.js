@@ -39,17 +39,17 @@ const sendEmail = async (options) => {
   }
 };
 
-const emailVarificationMailContent = (username, varificationURL) => {
+const emailVerificationMailContent = (username, verificationURL) => {
   return {
     body: {
       name: username,
       intro: "We are pleased to welcome you!",
       action: {
-        instructions: "Click the button below to varify your email.",
+        instructions: "Click the button below to verify your email.",
         button: {
           color: "#76afed",
-          text: "Varify Email",
-          link: varificationURL,
+          text: "Verify Email",
+          link: verificationURL,
         },
       },
       outro: "If you have any questions or need help just reply to this email.",
@@ -77,4 +77,4 @@ const forgotPasswordMailContent = (username, passwordResetURL) => {
   };
 };
 
-export { emailVarificationMailContent, forgotPasswordMailContent, sendEmail };
+export { emailVerificationMailContent, forgotPasswordMailContent, sendEmail };

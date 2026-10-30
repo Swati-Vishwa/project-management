@@ -39,7 +39,7 @@ const userSchema = new Schema(
       type: String,
       trim: true,
     },
-    isEmailVarified: {
+    isEmailVerified: {
       type: Boolean,
       default: false,
     },
@@ -52,10 +52,10 @@ const userSchema = new Schema(
     forgotPasswordTokenExpire: {
       type: Date,
     },
-    emailVarificationToken: {
+    emailVerificationToken: {
       type: String,
     },
-    emailVarificationTokenExpire: {
+    emailVerificationTokenExpire: {
       type: Date,
     },
   },
