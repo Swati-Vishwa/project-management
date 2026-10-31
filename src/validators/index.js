@@ -37,4 +37,19 @@ const loginUserValidator = () => {
   ]
 }
 
-export {registerUserValidator, loginUserValidator}
+const userCurrentPasswordChangeValidator = () => {
+  return [
+    body("oldPassword")
+      .isEmpty()
+      .withMessage("Old password must not be empty"),
+    body("newPassword")
+      .isEmpty()
+      .withMessage("New password must not be empty"),
+  ]
+}
+
+export {
+  registerUserValidator,
+  loginUserValidator,
+  userCurrentPasswordChangeValidator
+}
