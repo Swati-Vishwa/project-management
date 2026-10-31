@@ -305,34 +305,53 @@ const forgotPasswordReq = asyncHandler(async (req, res) => {
     ))
 })
 
-const resetForgottenPasswordReq = asyncHandler(async(req,res) => {
-  const {resetToken} = req.params
-  const {newPassword} = req.body
+const resetForgottenPasswordReq = asyncHandler(async (req, res) => {
+  const { resetToken } = req.params
+  const { newPassword } = req.body
 
   const hashedToken = crypto
     .createHash("sha256")
     .update(resetToken)
     .digest("hex")
 
-    const user = await User.findOne({
-      forgotPasswordToken: hashedToken,
-      forgotPasswordTokenExpire: {$gt: Date.now()}
-    })
-    if(!user){
-      throw new APIErrors(409, "Invalid or expired token")
-    }
+  const user = await User.findOne({
+    forgotPasswordToken: hashedToken,
+    forgotPasswordTokenExpire: { $gt: Date.now() }
+  })
+  if (!user) {
+    throw new APIErrors(409, "Invalid or expired token")
+  }
 
-    user.forgotPasswordToken = undefined
-    user.forgotPasswordTokenExpire = undefined
-    
-    user.password = newPassword
-    await user.save({validateBeforeSave: false})
+  user.forgotPasswordToken = undefined
+  user.forgotPasswordTokenExpire = undefined
 
-    return res
-      .status(200)
-      .json(new APIResponse(
-        200, {}, "Password reset successfully"
-      ))
+  user.password = newPassword
+  await user.save({ validateBeforeSave: false })
+
+  return res
+    .status(200)
+    .json(new APIResponse(
+      200, {}, "Password reset successfully"
+    ))
+})
+
+const changeCurrentPassword = asyncHandler(async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
+  const user = await User.findById(req.user?._id)
+  const isPasswordValid = await user.isPasswordCorrect(oldPassword)
+  if (!isPasswordValid) {
+    throw new APIErrors(400, "Incorrect old password")
+  }
+  user.password = newPassword
+  await user.save({ validateBeforeSave: false })
+
+  return res
+    .status(200)
+    .json(new APIResponse(
+      200,
+      {},
+      "Password has been changed succesfully"
+    ))
 })
 
 export {
@@ -344,5 +363,6 @@ export {
   resendEmailVerification,
   refreshAccessToken,
   forgotPasswordReq,
-  resetForgottenPasswordReq
+  resetForgottenPasswordReq,
+  changeCurrentPassword
 };
