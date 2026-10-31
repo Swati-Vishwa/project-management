@@ -48,8 +48,19 @@ const userCurrentPasswordChangeValidator = () => {
   ]
 }
 
+const userForgotPasswordValidator = () => {
+  return [
+    body("email")
+      .isEmpty()
+      .withMessage("Email is requied")
+      .isEmail()
+      .withMessage("Invalid email")
+  ]
+}
+
 export {
   registerUserValidator,
   loginUserValidator,
-  userCurrentPasswordChangeValidator
+  userCurrentPasswordChangeValidator,
+  userForgotPasswordValidator
 }
