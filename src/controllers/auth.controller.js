@@ -4,6 +4,7 @@ import asyncHandler from "../utils/async-handler.js";
 import { User } from "../models/user.model.js";
 import { sendEmail, emailVerificationMailContent, forgotPasswordMailContent } from "../utils/mail.js";
 import jwt from "jsonwebtoken";
+import crypto from 'crypto';
 
 const generateAccessAndRefreshToken = async (userId) => {
   try {

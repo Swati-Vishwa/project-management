@@ -1,6 +1,6 @@
 import { body } from "express-validator";
 
-const registerUserValidator = () => {
+const userRegisterValidator = () => {
   return [
     body("email")
       .trim()
@@ -24,7 +24,7 @@ const registerUserValidator = () => {
   ]
 }
 
-const loginUserValidator = () => {
+const userLoginValidator = () => {
   return [
     body("email")
       .trim()
@@ -40,10 +40,10 @@ const loginUserValidator = () => {
 const userCurrentPasswordChangeValidator = () => {
   return [
     body("oldPassword")
-      .isEmpty()
+      .notEmpty()
       .withMessage("Old password must not be empty"),
     body("newPassword")
-      .isEmpty()
+      .notEmpty()
       .withMessage("New password must not be empty"),
   ]
 }
@@ -51,16 +51,23 @@ const userCurrentPasswordChangeValidator = () => {
 const userForgotPasswordValidator = () => {
   return [
     body("email")
-      .isEmpty()
+      .notEmpty()
       .withMessage("Email is requied")
-      .isEmail()
+      .notEmpty()
       .withMessage("Invalid email")
   ]
 }
 
+const userResetForgotPasswordValidator = () => {
+  return [
+    body("newPassword").notEmpty().withMessage("New password is required")
+  ]
+}
+
 export {
-  registerUserValidator,
-  loginUserValidator,
+  userRegisterValidator,
+  userLoginValidator,
   userCurrentPasswordChangeValidator,
-  userForgotPasswordValidator
+  userForgotPasswordValidator,
+  userResetForgotPasswordValidator
 }

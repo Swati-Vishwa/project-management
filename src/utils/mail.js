@@ -11,8 +11,8 @@ const sendEmail = async (options) => {
     },
   });
   // 2. Convert the provided Mailgen content into an HTML email and plain-text for clients that don't support HTML
-  const emailHTML = mailGenerator.generate(options.mailGencontent);
-  const emailTextual = mailGenerator.generatePlaintext(options.mailGencontent);
+  const emailHTML = mailGenerator.generate(options.mailGenContent);
+  const emailTextual = mailGenerator.generatePlaintext(options.mailGenContent);
 
   // 4. Configure Nodemailer to use Mailtrap's SMTP server for sending emails
   const transporter = nodemailer.createTransport({
