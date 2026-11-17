@@ -5,7 +5,7 @@ import { User } from "../models/user.model.js";
 import { Project } from "../models/project.model.js";
 import { ProjectMember } from "../models/projectmember.model.js";
 import { sendEmail, emailVerificationMailContent, forgotPasswordMailContent } from "../utils/mail.js";
-import mongoose from "mongoose";
+import mongoose, { mongo } from "mongoose";
 import { UserRolesEnum } from "../utils/constants.js";
 
 
@@ -95,7 +95,7 @@ const getProjects = asyncHandler(async (req, res) => {
           },
           {
             $addFields: {
-              memebers: {$size: "projectmembers"}
+              memebers: { $size: "projectmembers" }
             }
           }
         ]
@@ -123,9 +123,48 @@ const getProjects = asyncHandler(async (req, res) => {
   return res.status(200).json(new APIResponse(200, projects, "Projects fetched successfully"))
 });
 
-const getProjectById = asyncHandler(async (req, res) => { });
+const getProjectById = asyncHandler(async (req, res) => {
+  const { projectId } = req.params || req.body;
+  const project = await Project.findById(projectId)
 
-const addMemberToTheProject = asyncHandler(async (req, res) => { });
+  if (!project) {
+    throw new APIErrors(404, "Project not found")
+  }
+
+  return res.status(200).json(new APIResponse(
+    200,
+    project,
+    "Project fetched successfully"
+  ))
+});
+
+const addMemberToTheProject = asyncHandler(async (req, res) => {
+  const { email, role } = req.body;
+  const { projectId } = req.params;
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    throw new APIErrors(404, "User not found")
+  }
+
+  await projectMember.findByIdAndUpdate(
+    {
+      user: new mongoose.Types.ObjectId(user._id),
+      project: new mongoose.Types.ObjectId(projectId)
+    },
+    {
+      user: new mongoose.Types.ObjectId(user._id),
+      project: new mongoose.Types.ObjectId(projectId),
+      role: role
+    },
+    {
+      new: true,
+      apsert: true
+    }
+  )
+
+  return res.status(201).json(new APIResponse(201, {}, "Project member add successfully"))
+});
 
 const getProjectMemebers = asyncHandler(async (req, res) => { });
 
