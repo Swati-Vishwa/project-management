@@ -5,8 +5,8 @@ import { User } from "../models/user.model.js";
 import { Project } from "../models/project.model.js";
 import { ProjectMember } from "../models/projectmember.model.js";
 import { sendEmail, emailVerificationMailContent, forgotPasswordMailContent } from "../utils/mail.js";
-import mongoose, { mongo } from "mongoose";
-import { UserRolesEnum } from "../utils/constants.js";
+import mongoose from "mongoose";
+import { AvailableUserRoles, UserRolesEnum } from "../utils/constants.js";
 
 
 const createProject = asyncHandler(async (req, res) => {
@@ -166,11 +166,112 @@ const addMemberToTheProject = asyncHandler(async (req, res) => {
   return res.status(201).json(new APIResponse(201, {}, "Project member add successfully"))
 });
 
-const getProjectMemebers = asyncHandler(async (req, res) => { });
+const getProjectMemebers = asyncHandler(async (req, res) => {
+  const { projectId } = req.params;
+  const project = await Project.findById(req.params);
 
-const updateMemberRole = asyncHandler(async (req, res) => { });
+  if (!project) {
+    throw new APIErrors(404, "Project not found")
+  }
 
-const deleteMember = asyncHandler(async (req, res) => { });
+  const projectMembers = await ProjectMember.aggregate([
+    {
+      $match: {
+        project: new mongoose.Types.ObjectId(projectId)
+      },
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "user",
+        foreignField: "_id",
+        as: "user",
+        pipeline: [
+          {
+            $project: {
+              _id: 1,
+              username: 1,
+              fullname: 1,
+              avatar: 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      $addFields: {
+        user: {
+          $arrayElemAt: ["$user", 0]
+        }
+      }
+    },
+    {
+      $project: {
+        project: 1,
+        user: 1,
+        role: 1,
+        createdAt: 1,
+        updatedAt: 1,
+        _id: 0
+      }
+    }
+  ]);
+
+  return res.status(200).json(new APIResponse(200, projectMembers, "Project member fetched successfully"))
+});
+
+const updateMemberRole = asyncHandler(async (req, res) => {
+  const { projectId, userId } = req.params
+  const { newRole } = req.body
+
+  if (!AvailableUserRoles.includes(newRole)) {
+    throw new APIErrors(400, "Enter a valid role")
+  }
+
+  const projectMember = await ProjectMember.findOne({
+    project: new mongoose.Types.ObjectId(projectId),
+    user: new mongoose.Types.ObjectId(userId)
+  })
+
+  if (!projectMember) {
+    throw new APIErrors(400, "Project member not found")
+  }
+
+  const updatedProjectMemberRole = await ProjectMember.findOneAndUpdate(
+    projectMember._id,
+    { role: newRole },
+    { new: true }
+  )
+
+  if (!updatedProjectMemberRole) {
+    throw new APIErrors(400, "Project member not found")
+  }
+
+  return res.status(200).json(new APIResponse(200, updatedProjectMemberRole, "Project member role updated successfully"))
+});
+
+const deleteMember = asyncHandler(async (req, res) => {
+  const { projectId, userId } = req.params
+
+  let projectMember = await ProjectMember.findOne({
+    project: new mongoose.Types.ObjectId(projectId),
+    user: new mongoose.Types.ObjectId(userId)
+  })
+
+  if (!projectMember) {
+    throw new APIErrors(400, "Project member not found")
+  }
+
+  projectMember = await ProjectMember.findOneAndUpdate(
+    projectMember._id
+  )
+
+  if (!projectMember) {
+    throw new APIErrors(400, "Project member not found")
+  }
+
+  return res.status(200).json(new APIResponse(200, {}, "Project member deleted successfully"))
+});
 
 
 export {
