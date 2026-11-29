@@ -10,7 +10,7 @@ const projectMemeberSchema = new Schema({
   project: {
     type: Schema.Types.ObjectId,
     ref: "Project",
-    requird: true
+    required: true
   },
   role: {
     type: String,

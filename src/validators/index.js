@@ -1,23 +1,23 @@
 import { body } from "express-validator";
-import { AvailableUserRoles } from "../utils/constants";
+import { AvailableUserRoles } from "../utils/constants.js";
 
 const userRegisterValidator = () => {
   return [
     body("email")
       .trim()
-      .isEmpty()
+      .notEmpty()
       .withMessage("Email is required")
       .isEmail()
       .withMessage("Invalid email, add a valid email"),
     body("username")
       .trim()
-      .isEmpty()
+      .notEmpty()
       .withMessage("Username is required")
-      .isLength({ min: 6 })
-      .withMessage("Username cannot be longer than 6 characters"),
+      .isLength({ min: 3 })
+      .withMessage("Username cannot be less than 6 characters"),
     body("password")
       .trim()
-      .isEmpty()
+      .notEmpty()
       .withMessage("Password is required"),
     body("fullname")
       .optional()

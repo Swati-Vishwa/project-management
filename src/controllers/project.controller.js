@@ -64,7 +64,7 @@ const deleteProject = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
   const project = await Project.findByIdAndDelete(projectId)
   if (!project) {
-    throw new APIErrors(500, "Project not found.")
+    throw new APIErrors(404, "Project not found.")
   }
   return res
     .status(200)
@@ -81,21 +81,21 @@ const getProjects = asyncHandler(async (req, res) => {
     {
       $lookup: {
         from: "projects",
-        localField: "projects",
+        localField: "project",
         foreignField: "_id",
-        as: "projects",
+        as: "project",
         pipeline: [
           {
             $lookup: {
               from: "projectmembers",
               localField: "_id",
-              foreignField: "projects",
+              foreignField: "project",
               as: "projectmembers"
             },
           },
           {
             $addFields: {
-              memebers: { $size: "projectmembers" }
+              members: { $size: "$projectmembers" }
             }
           }
         ]
@@ -142,33 +142,25 @@ const addMemberToTheProject = asyncHandler(async (req, res) => {
   const { email, role } = req.body;
   const { projectId } = req.params;
   const user = await User.findOne({ email });
+  console.log("BODY:", req.body);
+  console.log("USER FOUND:", user?.email);
 
   if (!user) {
     throw new APIErrors(404, "User not found")
   }
 
-  await projectMember.findByIdAndUpdate(
-    {
-      user: new mongoose.Types.ObjectId(user._id),
-      project: new mongoose.Types.ObjectId(projectId)
-    },
-    {
-      user: new mongoose.Types.ObjectId(user._id),
-      project: new mongoose.Types.ObjectId(projectId),
-      role: role
-    },
-    {
-      new: true,
-      apsert: true
-    }
-  )
+  await ProjectMember.findOneAndUpdate(
+    { user: user._id, project: projectId },
+    { user: user._id, project: projectId, role },
+    { returnDocument: "after", upsert: true }
+  );
 
   return res.status(201).json(new APIResponse(201, {}, "Project member add successfully"))
 });
 
 const getProjectMemebers = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
-  const project = await Project.findById(req.params);
+  const project = await Project.findById(projectId);
 
   if (!project) {
     throw new APIErrors(404, "Project not found")
@@ -237,10 +229,10 @@ const updateMemberRole = asyncHandler(async (req, res) => {
     throw new APIErrors(400, "Project member not found")
   }
 
-  const updatedProjectMemberRole = await ProjectMember.findOneAndUpdate(
+  const updatedProjectMemberRole = await ProjectMember.findByIdAndUpdate(
     projectMember._id,
     { role: newRole },
-    { new: true }
+    { returnDocument: "after" }
   )
 
   if (!updatedProjectMemberRole) {
@@ -262,7 +254,7 @@ const deleteMember = asyncHandler(async (req, res) => {
     throw new APIErrors(400, "Project member not found")
   }
 
-  projectMember = await ProjectMember.findOneAndUpdate(
+  projectMember = await ProjectMember.findByIdAndDelete(
     projectMember._id
   )
 
